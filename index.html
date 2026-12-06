@@ -60,7 +60,7 @@ h2.sec{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:upperc
 </style></head><body><main>
 <h1>Italia: ragazzi e anziani per provincia e per comune</h1>
 <section class="box intro"><p>Di quanto è cambiato, fra il 1° gennaio 2016 e il 1° gennaio 2026, il numero dei residenti che hanno fra 5 e 18 anni e di quelli che hanno 65 anni e più. In cima i numeri per l'Italia e per le tre ripartizioni e le province agli estremi; sotto, le mappe, a sinistra per provincia e a destra per comune, con le stesse classi di colore: passare il puntatore su una provincia o su un comune per i valori.</p>
-<div class="legend"><span><i style="background:#c32f33"></i>ragazzi, 5–18 anni</span><span><i style="background:#1757ac"></i>anziani, 65 anni e più</span><span><i style="background:#b5b5b0"></i>sulle mappe: variazione di segno opposto a quello nazionale</span></div></section>
+<div class="legend"><span><i style="background:#c32f33"></i>ragazzi, 5–18 anni</span><span><i style="background:#1757ac"></i>anziani, 65 anni e più</span><span><i style="background:#b5b5b0"></i>grigio sulle mappe: al contrario dell'Italia, i ragazzi aumentano o gli anziani diminuiscono</span></div></section>
 <h2 class="sec">L'Italia, il Nord, il Centro, il Sud e le Isole</h2>
 <div id="top"></div>
 <h2 class="sec">Le province agli estremi</h2>
@@ -94,14 +94,14 @@ const bs={};CO.forEach(c=>{const a=bs[c.s]||(bs[c.s]={t16:0,t26:0,o16:0,o26:0,y1
 const PV=PR.map((p,i)=>quote({i,n:p[0],s:p[1],d:p[2],lab:p[0],...bs[p[1]]}));
 const IT=quote(Object.fromEntries(K.map(k=>[k,CO.reduce((a,c)=>a+c[k],0)])));
 document.getElementById("nu").textContent=n0(CO.length);
-const CL=[{k:"y",t:"5–18 anni",col:RED,neg:true,br:[5,10,15,20]},
-          {k:"o",t:"65 anni e più",col:BLUE,br:[5,10,15,20]}];
+const CL=[{k:"y",t:"5–18 anni",col:RED,neg:true,br:[5,10,15,20],w:"calo",g:"i ragazzi aumentano",n:"ragazzi"},
+          {k:"o",t:"65 anni e più",col:BLUE,br:[5,10,15,20],w:"aumento",g:"gli anziani diminuiscono",n:"anziani"}];
 const LV=[{id:"p",t:"per provincia",U:PV},{id:"c",t:"per comune",U:CO}];
 // le quattro mappe: classe d'età × (provincia, comune)
 const M=[];CL.forEach(cl=>LV.forEach(lv=>{const br=cl.br,s=cl.neg?"−":"+";
  M.push({cl,lv,br,k:"p"+cl.k,t:`${cl.t}, variazione 2016–2026, ${lv.t}`,
-  s:`Variazione percentuale del numero di persone. Italia: da ${n0(IT[cl.k+"16"])} a ${n0(IT[cl.k+"26"])} (${sp(IT["p"+cl.k])}).${cl.neg?" Più scuro = calo più forte.":""}`,
-  lab:[`0 – ${s}${br[0]}%`,...br.slice(1).map((b,i)=>`${s}${br[i]} – ${s}${b}%`),`${s}${br[3]}% e oltre`,cl.neg?"aumento":"calo"],
+  s:`Variazione percentuale del numero di persone. Italia: da ${n0(IT[cl.k+"16"])} a ${n0(IT[cl.k+"26"])} (${sp(IT["p"+cl.k])}).${cl.neg?" Più scuro = calo più forte.":" Più scuro = aumento più forte."}`,
+  lab:[`${cl.w} fino al ${br[0]}%`,...br.slice(1).map((b,i)=>`${cl.w} dal ${br[i]} al ${b}%`),`${cl.w} oltre il ${br[3]}%`,`grigio: al contrario dell'Italia, qui ${cl.g}`],
   fmt:sp})}));
 // classi: 0..4 = scala; 5 = variazione di segno opposto (grigio); 6 = classe d'età troppo piccola (tratteggio)
 function cls(m,x){if(x===null)return 6;if(m.cl.neg)x=-x;if(x<0)return 5;let i=0;while(i<m.br.length&&x>=m.br[i])i++;return i}
@@ -147,7 +147,7 @@ M.forEach((m,mi)=>{const card=document.createElement("section");card.className="
  svg.addEventListener("pointerleave",()=>{if(!dr)clear()});
  svg.addEventListener("dblclick",e=>{const r=svg.getBoundingClientRect(),vb=views[mi];zoom(mi,.5,vb[0]+(e.clientX-r.left)/r.width*vb[2],vb[1]+(e.clientY-r.top)/r.height*vb[3])});
  card.appendChild(svg);
- const lg=document.createElement("div");lg.className="legend";lg.innerHTML=m.lab.map((l,i)=>`<span><i style="background:${colors[i]}"></i>${l} <span style="color:var(--text2)">(${n0(cnt[i])})</span></span>`).join("")+(cnt[6]?`<span><i class="h"></i>meno di ${MIN} persone della classe d'età nel 2016 <span style="color:var(--text2)">(${n0(cnt[6])})</span></span>`:"");card.appendChild(lg);
+ const lg=document.createElement("div");lg.className="legend";lg.innerHTML=m.lab.map((l,i)=>`<span><i style="background:${colors[i]}"></i>${l} <span style="color:var(--text2)">(${n0(cnt[i])})</span></span>`).join("")+(cnt[6]?`<span><i class="h"></i>tratteggio: meno di ${MIN} ${m.cl.n} nel 2016, variazione non calcolata <span style="color:var(--text2)">(${n0(cnt[6])})</span></span>`:"");card.appendChild(lg);
  const s=U.filter(u=>u[m.k]!==null).sort((a,b)=>a[m.k]-b[m.k]),lo=s[0],hi=s[s.length-1];
  const ex=document.createElement("p");ex.className="ext";ex.textContent=`Minimo: ${lo.lab} ${m.fmt(lo[m.k])}. Massimo: ${hi.lab} ${m.fmt(hi[m.k])}.`;card.appendChild(ex);grid.appendChild(card);labels(mi)});
 document.getElementById("zr").onclick=()=>svgs.forEach((_,i)=>{views[i]=[0,0,VB[0],VB[1]];setVB(i)});
